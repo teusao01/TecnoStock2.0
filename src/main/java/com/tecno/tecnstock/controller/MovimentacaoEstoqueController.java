@@ -1,56 +1,62 @@
 package com.tecno.tecnstock.controller;
 
-import com.tecno.tecnstock.model.MovimentacaoEstoque;
+import com.tecno.tecnstock.config.SecurityUtils;
+import com.tecno.tecnstock.dto.*;
 import com.tecno.tecnstock.service.MovimentacaoEstoqueService;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.format.annotation.DateTimeFormat;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDate;
+import java.util.List;
+
+/** Gerenciar Estoque: lançamentos de entrada/saída, controle de nível e rastreamento (administrador e funcionário). */
 @RestController
 @RequestMapping("/api/estoque")
-@CrossOrigin
 public class MovimentacaoEstoqueController {
 
-    @Autowired
-    private MovimentacaoEstoqueService service;
+    private final MovimentacaoEstoqueService service;
 
-    // ENTRADA
-    @PostMapping("/entrada")
-
-    public MovimentacaoEstoque entrada(
-
-            @RequestParam Integer idProduto,
-
-            @RequestParam Integer quantidade,
-
-            @RequestParam(required = false)
-            String observacao
-    ) {
-
-        return service.entrada(
-                idProduto,
-                quantidade,
-                observacao
-        );
+    public MovimentacaoEstoqueController(MovimentacaoEstoqueService service) {
+        this.service = service;
     }
 
-    // SAÍDA
+    @PostMapping("/entrada")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MovimentacaoResultado entrada(@RequestBody MovimentacaoRequest req) {
+        return service.entrada(req, SecurityUtils.usuarioAtual());
+    }
+
     @PostMapping("/saida")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MovimentacaoResultado saida(@RequestBody MovimentacaoRequest req) {
+        return service.saida(req, SecurityUtils.usuarioAtual());
+    }
 
-    public MovimentacaoEstoque saida(
+    /** Controle de níveis / inventário (caso de uso do funcionário). */
+    @PostMapping("/ajuste")
+    @ResponseStatus(HttpStatus.CREATED)
+    public MovimentacaoResultado ajuste(@RequestBody AjusteRequest req) {
+        return service.ajustar(req, SecurityUtils.usuarioAtual());
+    }
 
-            @RequestParam Integer idProduto,
+    @GetMapping("/movimentacoes")
+    public Pagina<MovimentacaoDTO> listar(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate inicio,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fim,
+            @RequestParam(required = false) String tipo,
+            @RequestParam(required = false) Integer idProduto,
+            @RequestParam(required = false) Integer idFornecedor,
+            @RequestParam(required = false) String usuario,
+            @RequestParam(required = false) String busca,
+            @RequestParam(defaultValue = "0") int pagina,
+            @RequestParam(defaultValue = "25") int tamanho) {
+        return service.listar(new FiltroMovimentacao(inicio, fim, tipo, idProduto, idFornecedor, usuario, busca),
+                pagina, tamanho);
+    }
 
-            @RequestParam Integer quantidade,
-
-            @RequestParam(required = false)
-            String observacao
-    ) {
-
-        return service.saida(
-                idProduto,
-                quantidade,
-                observacao
-        );
+    @GetMapping("/produto/{idProduto}/historico")
+    public List<MovimentacaoDTO> historico(@PathVariable Integer idProduto) {
+        return service.historicoProduto(idProduto);
     }
 }

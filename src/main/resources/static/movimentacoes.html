@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Movimentações — TecnoStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body data-page="movimentacoes" data-titulo="Movimentações de estoque" data-subtitulo="Lançamento de entradas e saídas, controle de níveis e rastreamento">
+<div class="page-content">
+
+  <div class="grid grid-main mb">
+    <section class="card">
+      <div class="card-head">
+        <div class="tabs" id="abas">
+          <button class="tab active" data-op="entrada"></button>
+          <button class="tab" data-op="saida"></button>
+          <button class="tab" data-op="ajuste"></button>
+        </div>
+      </div>
+      <form class="card-body" id="form-mov" autocomplete="off">
+        <div class="form-grid">
+          <div class="field col-8"><label>Produto <span class="req">*</span></label><select class="input" name="idProduto" required></select></div>
+          <div class="field col-4"><label id="rot-qtd">Quantidade <span class="req">*</span></label><input class="input" name="quantidade" type="number" min="1" step="1" required></div>
+          <div class="field col-12"><label>Observação</label><input class="input" name="observacao" maxlength="200" placeholder="Ex.: NF 12345, retirada para a produção, contagem do mês..."></div>
+        </div>
+      </form>
+      <div class="modal-foot" style="border-radius:0 0 14px 14px">
+        <span class="small muted" style="margin-right:auto" id="texto-registro"></span>
+        <button class="btn" id="btn-limpar">Limpar</button>
+        <button class="btn btn-success" id="btn-registrar"></button>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head"><div><h2>Resumo da operação</h2><p id="resumo-produto">Selecione um produto</p></div></div>
+      <div class="card-body">
+        <div class="saldo-box">
+          <div><span>Quantidade atual</span><b id="r-atual">—</b></div>
+          <div><span id="r-rot-mov">Movimento</span><b id="r-mov">—</b></div>
+          <div><span>Após a operação</span><b id="r-apos">—</b></div>
+        </div>
+        <div style="margin-top:14px" class="small">
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span class="muted">Estoque mínimo</span><b id="r-min">—</b></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span class="muted">Estoque máximo</span><b id="r-max">—</b></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border)"><span class="muted">Fornecedor</span><b id="r-forn">—</b></div>
+          <div style="display:flex;justify-content:space-between;padding:6px 0"><span class="muted">Data e hora do registro</span><b id="r-hora">—</b></div>
+        </div>
+        <div id="r-alerta" style="margin-top:14px"></div>
+      </div>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Histórico de movimentações</h2><p>Todas as entradas e saídas ficam gravadas no banco com data, hora e usuário</p></div>
+      <div class="actions">
+        <button class="btn btn-sm btn-danger" id="btn-pdf"></button>
+        <button class="btn btn-sm btn-success" id="btn-excel"></button>
+      </div>
+    </div>
+    <div class="toolbar" style="border-radius:0">
+      <div class="field grow"><label>Pesquisar</label><div class="input-group" id="g-busca"><input class="input" id="f-busca" placeholder="Produto ou observação"></div></div>
+      <div class="field" style="min-width:140px"><label>De</label><input class="input" type="date" id="f-inicio"></div>
+      <div class="field" style="min-width:140px"><label>Até</label><input class="input" type="date" id="f-fim"></div>
+      <div class="field" style="min-width:130px"><label>Tipo</label><select class="input" id="f-tipo"><option value="">Todos</option><option value="ENTRADA">Entradas</option><option value="SAIDA">Saídas</option></select></div>
+      <div class="field"><label>Produto</label><select class="input" id="f-produto"><option value="">Todos</option></select></div>
+    </div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Data / Hora</th><th>Nº</th><th>Tipo</th><th>Produto</th><th class="num">Quantidade</th><th class="num">Saldo</th>
+          <th>Usuário</th><th>Observação</th></tr></thead>
+        <tbody id="historico"><tr class="loading-row"><td colspan="8"><span class="spinner"></span></td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager"><span id="pg-info"></span><span class="sp"><button class="btn btn-sm" id="pg-ant">‹ Anterior</button><button class="btn btn-sm" id="pg-prox">Próxima ›</button></span></div>
+  </section>
+</div>
+<script src="js/app.js"></script>
+<script src="js/movimentacoes.js"></script>
+</body>
+</html>

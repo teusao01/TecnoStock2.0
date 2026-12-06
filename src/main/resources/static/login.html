@@ -1,21 +1,44 @@
-<div class="login-container">
-    <div class="box">
-        <h1>TecnoStock</h1>
-
-        <input id="codigo" placeholder="Usuário">
-        <input id="senha" type="password" placeholder="Senha">
-
-        <button onclick="login()">Entrar</button>
-
-        <p id="erro"></p>
-    </div>
-</div>
-
-<script src="js/login.js"></script>
+<!DOCTYPE html>
+<html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TecnoStock - Login</title>
-    <!-- Certifique-se de chamar o CSS correto aqui: -->
-    <link rel="stylesheet" href="css/login.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Entrar — TecnoStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
 </head>
+<body data-page="login">
+<div class="login-page">
+  <section class="login-hero">
+    <div class="brand" style="padding:0">
+      <div class="brand-logo">TS</div>
+      <div><b>TecnoStock</b><span>Gestão de estoque</span></div>
+    </div>
+    <h2>Controle total do seu estoque, com rastreabilidade de cada movimento.</h2>
+    <p>Entradas e saídas gravadas no banco com data e hora exatas, alertas de estoque mínimo e máximo e relatórios em PDF e Excel.</p>
+    <ul id="beneficios"></ul>
+  </section>
+
+  <section class="login-form">
+    <form class="login-box" id="form-login" autocomplete="on">
+      <h1>Bem-vindo de volta</h1>
+      <p>Entre com seu usuário para acessar o sistema.</p>
+      <div id="aviso"></div>
+      <div class="field">
+        <label for="codigo">Usuário</label>
+        <div class="input-group" id="g-user"><input class="input" id="codigo" name="username" autocomplete="username" required autofocus placeholder="seu.login"></div>
+      </div>
+      <div class="field">
+        <label for="senha">Senha</label>
+        <div class="input-group" id="g-pass"><input class="input" id="senha" name="password" type="password" autocomplete="current-password" required placeholder="••••••••"></div>
+      </div>
+      <button type="submit" class="btn btn-primary" id="btn-entrar">Entrar</button>
+      <div class="login-foot">Acesso restrito a usuários autorizados.<br>Todas as operações ficam registradas.</div>
+    </form>
+  </section>
+</div>
+<script src="js/app.js"></script>
+<script src="js/login.js"></script>
+</body>
+</html>

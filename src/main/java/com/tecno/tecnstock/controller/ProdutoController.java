@@ -1,66 +1,54 @@
 package com.tecno.tecnstock.controller;
 
-import com.tecno.tecnstock.model.Produto;
+import com.tecno.tecnstock.config.SecurityUtils;
+import com.tecno.tecnstock.dto.MensagemDTO;
+import com.tecno.tecnstock.dto.ProdutoDTO;
+import com.tecno.tecnstock.dto.ProdutoRequest;
 import com.tecno.tecnstock.service.ProdutoService;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/**
+ * Conforme a documentação: o funcionário tem "gerenciamento parcial de produtos" (consultar,
+ * cadastrar e editar); excluir é exclusivo do administrador.
+ */
 @RestController
 @RequestMapping("/api/produtos")
-@CrossOrigin
 public class ProdutoController {
 
-    @Autowired
-    private ProdutoService service;
+    private final ProdutoService service;
 
-    // LISTAR
+    public ProdutoController(ProdutoService service) {
+        this.service = service;
+    }
+
     @GetMapping
-    public ResponseEntity<List<Produto>> listar() {
-        return ResponseEntity.ok(service.listar());
+    public List<ProdutoDTO> listar() {
+        return service.listar();
     }
 
-    // BUSCAR POR ID
     @GetMapping("/{id}")
-    public ResponseEntity<?> buscar(@PathVariable Integer id) {
-        try {
-            return ResponseEntity.ok(service.buscarPorId(id));
-        } catch (RuntimeException e) {
-            return ResponseEntity.status(404).body(e.getMessage());
-        }
+    public ProdutoDTO buscar(@PathVariable Integer id) {
+        return service.buscar(id);
     }
 
-    // CADASTRAR
     @PostMapping
-    public ResponseEntity<?> cadastrar(@RequestBody Produto produto) {
-        try {
-            return ResponseEntity.ok(service.cadastrar(produto));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    @ResponseStatus(HttpStatus.CREATED)
+    public ProdutoDTO cadastrar(@RequestBody ProdutoRequest req) {
+        return service.cadastrar(req, SecurityUtils.usuarioAtual());
     }
 
-    // ATUALIZAR
     @PutMapping("/{id}")
-    public ResponseEntity<?> atualizar(@PathVariable Integer id,
-                                       @RequestBody Produto produto) {
-        try {
-            return ResponseEntity.ok(service.atualizar(id, produto));
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    public ProdutoDTO atualizar(@PathVariable Integer id, @RequestBody ProdutoRequest req) {
+        return service.atualizar(id, req);
     }
 
-    // DELETAR
     @DeleteMapping("/{id}")
-    public ResponseEntity<?> deletar(@PathVariable Integer id) {
-        try {
-            service.deletar(id);
-            return ResponseEntity.ok("Deletado com sucesso");
-        } catch (RuntimeException e) {
-            return ResponseEntity.badRequest().body(e.getMessage());
-        }
+    @PreAuthorize("hasRole('ADMIN')")
+    public MensagemDTO deletar(@PathVariable Integer id) {
+        return service.deletar(id);
     }
 }

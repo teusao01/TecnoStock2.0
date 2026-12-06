@@ -1,127 +1,37 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>Relatórios - TecnoStock</title>
-
-    <link rel="stylesheet"
-          href="css/produtos.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatórios — TecnoStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
 </head>
+<body data-page="relatorios" data-titulo="Relatórios" data-subtitulo="Dados direto do banco, com exportação em PDF e Excel">
+<div class="page-content">
+  <div class="alert alert-info mb"><span>ℹ</span><div>Os relatórios são montados <b>direto do banco de dados</b>: cada entrada e saída é gravada no momento do registro com <b>data e hora exatas</b> (horário de Brasília), o usuário e o saldo antes e depois. Escolha o relatório, filtre e clique em <b>Gerar PDF</b> ou <b>Gerar Excel</b>.</div></div>
+  <h3 class="small muted" style="margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em" id="tit-ger">Relatórios gerenciais — administrador</h3>
+  <div class="grid grid-3 mb" id="tipos-ger"></div>
+  <h3 class="small muted" style="margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em">Relatórios operacionais</h3>
+  <div class="grid grid-2 mb" id="tipos-op"></div>
 
-<body>
+  <section class="card mb">
+    <div class="card-head"><div><h2 id="rel-titulo"></h2><p id="rel-desc"></p></div>
+      <div class="actions">
+        <button class="btn" id="btn-ver"></button>
+        <button class="btn btn-danger" id="btn-pdf"></button>
+        <button class="btn btn-success" id="btn-excel"></button>
+      </div>
+    </div>
+    <div class="card-body"><div class="filters" id="filtros"></div></div>
+  </section>
 
-<div class="layout">
-
-    <!-- MENU -->
-    <aside class="sidebar">
-
-        <h2>TecnoStock</h2>
-
-        <a href="produtos.html"> Principal</a>
-        <a href="usuarios.html"> Usuários</a>
-        <a href="fornecedores.html"> Fornecedores</a>
-        <a href="relatorios.html"> 📊Relatórios</a>
-
-    </aside>
-
-    <!-- CONTEÚDO -->
-    <main class="main-content">
-
-        <div class="container">
-
-            <header>
-
-                <div>
-
-                    <h1>
-                        📊 Relatórios Gerais
-                    </h1>
-
-                    <p>
-                        Resumo geral do sistema
-                    </p>
-
-                </div>
-
-            </header>
-
-            <!-- CARDS -->
-            <section class="cards-relatorio">
-
-                <div class="card-relatorio">
-
-                    <h3>Total Produtos</h3>
-
-                    <p id="totalProdutos">0</p>
-
-                </div>
-
-                <div class="card-relatorio">
-
-                    <h3>Total Estoque</h3>
-
-                    <p id="totalEstoque">0</p>
-
-                </div>
-
-            </section>
-
-            <!-- TABELA -->
-            <section class="card lista">
-
-                <div class="topo-lista">
-
-                    <h2>
-                        Produtos
-                    </h2>
-
-                    <button
-                            class="btn-primary"
-                            onclick="window.print()">
-
-                        Gerar PDF
-
-                    </button>
-
-                </div>
-
-                <table class="tabela-relatorio">
-
-                    <thead>
-
-                    <tr>
-
-                        <th>ID</th>
-                        <th>Nome</th>
-                        <th>Quantidade</th>
-                        <th>Preço</th>
-
-                    </tr>
-
-                    </thead>
-
-                    <tbody id="corpoTabela">
-
-                    </tbody>
-
-                </table>
-
-            </section>
-
-        </div>
-
-    </main>
-
+  <section class="card" id="preview">
+    <div class="empty">ℹ<b>Escolha os filtros e clique em "Visualizar"</b>ou baixe direto em PDF ou Excel.</div>
+  </section>
 </div>
-
+<script src="js/app.js"></script>
 <script src="js/relatorios.js"></script>
-
 </body>
 </html>

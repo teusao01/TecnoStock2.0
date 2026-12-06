@@ -1,44 +1,52 @@
 package com.tecno.tecnstock.controller;
 
-import com.tecno.tecnstock.model.Fornecedor;
+import com.tecno.tecnstock.dto.FornecedorDTO;
+import com.tecno.tecnstock.dto.FornecedorRequest;
+import com.tecno.tecnstock.dto.MensagemDTO;
 import com.tecno.tecnstock.service.FornecedorService;
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
+/** Consulta: qualquer usuário logado. Cadastrar, alterar e remover: somente o administrador. */
 @RestController
 @RequestMapping("/api/fornecedores")
-@CrossOrigin
 public class FornecedorController {
 
-    @Autowired
-    private FornecedorService service;
+    private final FornecedorService service;
+
+    public FornecedorController(FornecedorService service) {
+        this.service = service;
+    }
 
     @GetMapping
-    public List<Fornecedor> listar() {
+    public List<FornecedorDTO> listar() {
         return service.listar();
     }
 
     @GetMapping("/{id}")
-    public Fornecedor buscar(@PathVariable Integer id) {
-        return service.buscarPorId(id);
+    public FornecedorDTO buscar(@PathVariable Integer id) {
+        return service.buscar(id);
     }
 
     @PostMapping
-    public Fornecedor cadastrar(@RequestBody Fornecedor fornecedor) {
-        return service.cadastrar(fornecedor);
+    @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasRole('ADMIN')")
+    public FornecedorDTO cadastrar(@RequestBody FornecedorRequest req) {
+        return service.cadastrar(req);
     }
 
     @PutMapping("/{id}")
-    public Fornecedor atualizar(@PathVariable Integer id,
-                                @RequestBody Fornecedor fornecedor) {
-        return service.atualizar(id, fornecedor);
+    @PreAuthorize("hasRole('ADMIN')")
+    public FornecedorDTO atualizar(@PathVariable Integer id, @RequestBody FornecedorRequest req) {
+        return service.atualizar(id, req);
     }
 
     @DeleteMapping("/{id}")
-    public String deletar(@PathVariable Integer id) {
-        service.deletar(id);
-        return "Fornecedor deletado com sucesso";
+    @PreAuthorize("hasRole('ADMIN')")
+    public MensagemDTO deletar(@PathVariable Integer id) {
+        return service.deletar(id);
     }
 }

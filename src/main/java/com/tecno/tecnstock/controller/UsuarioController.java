@@ -1,73 +1,51 @@
 package com.tecno.tecnstock.controller;
 
-import com.tecno.tecnstock.model.Usuario;
+import com.tecno.tecnstock.config.SecurityUtils;
+import com.tecno.tecnstock.dto.MensagemDTO;
+import com.tecno.tecnstock.dto.UsuarioDTO;
+import com.tecno.tecnstock.dto.UsuarioRequest;
 import com.tecno.tecnstock.service.UsuarioService;
-
-import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
+/** Gestão de usuários: somente administradores. */
 @RestController
 @RequestMapping("/api/usuarios")
-@CrossOrigin
+@PreAuthorize("hasRole('ADMIN')")
 public class UsuarioController {
 
-    @Autowired
-    private UsuarioService service;
+    private final UsuarioService service;
 
-    // LOGIN
-    @PostMapping("/login")
-    public Object login(@RequestBody Usuario request) {
-
-        Usuario user = service.login(request.getCodigo(), request.getSenha());
-
-        if (user != null) {
-            return user;
-        }
-
-        Map<String, String> erro = new HashMap<>();
-        erro.put("erro", "Usuário ou senha inválidos");
-
-        return erro;
+    public UsuarioController(UsuarioService service) {
+        this.service = service;
     }
 
-    // LISTAR
     @GetMapping
-    public List<Usuario> listar() {
+    public List<UsuarioDTO> listar() {
         return service.listar();
     }
 
-    // BUSCAR
     @GetMapping("/{id}")
-    public Usuario buscar(@PathVariable Integer id) {
-        return service.buscarPorId(id);
+    public UsuarioDTO buscar(@PathVariable Integer id) {
+        return service.buscar(id);
     }
 
-    // CADASTRAR
-    @PostMapping("/cadastrar")
-    public Usuario cadastrar(@RequestBody Usuario usuario) {
-        return service.cadastrar(usuario);
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public UsuarioDTO cadastrar(@RequestBody UsuarioRequest req) {
+        return service.cadastrar(req);
     }
 
-    //teste
-    @GetMapping("/teste")
-    public String teste(){
-        return "ok";
-    }
-    // ATUALIZAR
     @PutMapping("/{id}")
-    public Usuario atualizar(@PathVariable Integer id,
-                             @RequestBody Usuario usuario) {
-        return service.atualizar(id, usuario);
+    public UsuarioDTO atualizar(@PathVariable Integer id, @RequestBody UsuarioRequest req) {
+        return service.atualizar(id, req, SecurityUtils.usuarioAtual());
     }
 
-    // DELETAR
     @DeleteMapping("/{id}")
-    public String deletar(@PathVariable Integer id) {
-        service.deletar(id);
-        return "Usuário deletado com sucesso";
+    public MensagemDTO deletar(@PathVariable Integer id) {
+        return service.deletar(id, SecurityUtils.usuarioAtual());
     }
 }

@@ -1,82 +1,51 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>TecnoStock - Fornecedores</title>
-    <link rel="stylesheet" href="css/produtos.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fornecedores — TecnoStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
 </head>
-<body>
-<div class="layout">
-    <!-- MENU LATERAL -->
-    <aside class="sidebar">
-        <h2>TecnoStock</h2>
-        <a href="produtos.html"> Principal</a>
-        <a href="usuarios.html"> Usuários</a>
-        <a href="fornecedores.html"> Fornecedores</a>
-        <a href="relatorios.html"> 📊Relatórios</a>
-    </aside>
-
-    <!-- CONTEÚDO -->
-    <main class="main-content">
-        <div class="container">
-            <!-- TOPO -->
-            <header>
-                <div>
-                    <h1>Fornecedores</h1>
-                    <p>Gerenciamento de Fornecedores</p>
-                </div>
-            </header>
-
-            <!-- FORMULÁRIO -->
-            <section class="card cadastro">
-                <h2>Cadastrar Fornecedor</h2>
-                <div class="form-grid">
-                    <!-- NOME -->
-                    <div class="input-group">
-                        <label for="nome">Nome do Fornecedor</label>
-                        <input type="text" id="nome" placeholder="Ex: Samsung Brasil">
-                    </div>
-                    <!-- CNPJ -->
-                    <div class="input-group">
-                        <label for="cnpj">CNPJ</label>
-                        <input type="text" id="cnpj" placeholder="00.000.000/0001-00">
-                    </div>
-                    <!-- TELEFONE -->
-                    <div class="input-group">
-                        <label for="telefone">Telefone</label>
-                        <input type="text" id="telefone" placeholder="(11) 99999-9999">
-                    </div>
-                </div>
-                <!-- BOTÃO -->
-                <button class="btn-primary" onclick="salvarFornecedor()">Salvar Fornecedor</button>
-                <!-- MENSAGEM -->
-                <p id="mensagem"></p>
-            </section>
-
-            <!-- LISTA -->
-            <section class="card lista">
-                <div class="topo-lista">
-                    <h2>Fornecedores Cadastrados</h2>
-
-                    <!-- ADICIONADO: CAMPO DE BUSCA COM LUPA -->
-                    <div class="busca-container">
-                        <span class="lupa-icone">&#128269;</span>
-                        <input
-                                type="text"
-                                id="inputBuscaFornecedor"
-                                placeholder="Pesquisar fornecedor..."
-                                onkeyup="filtrarFornecedores()"
-                        >
-                    </div>
-
-                    <button class="btn-refresh" onclick="carregarFornecedores()">Atualizar</button>
-                </div>
-                <div id="listaFornecedores" class="produtos-grid"></div>
-            </section>
-        </div>
-    </main>
+<body data-page="fornecedores" data-titulo="Fornecedores" data-subtitulo="Cadastro com validação de CNPJ e produtos vinculados">
+<div class="page-content">
+  <div class="alert alert-info mb hidden" id="aviso-perfil"></div>
+  <section class="card">
+    <div class="toolbar">
+      <div class="field grow"><label>Pesquisar</label><div class="input-group" id="g-busca"><input class="input" id="busca" placeholder="Nome, CNPJ, telefone, e-mail ou endereço"></div></div>
+      <div class="field"><label>Situação</label><select class="input" id="f-situacao"><option value="ATIVOS">Ativos</option><option value="INATIVOS">Desativados</option><option value="">Todos</option></select></div>
+      <div class="field"><label>Produtos vinculados</label><select class="input" id="f-vinculo"><option value="">Todos</option><option value="COM">Com produtos</option><option value="SEM">Sem produtos</option></select></div>
+      <div class="actions"><button class="btn btn-primary admin-only" id="btn-novo"></button></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Fornecedor</th><th>CNPJ</th><th>Telefone</th><th>Endereço</th><th class="num">Produtos</th><th>Situação</th><th class="acoes"></th></tr></thead>
+        <tbody id="tabela"><tr class="loading-row"><td colspan="7"><span class="spinner"></span></td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager"><span id="contador"></span></div>
+  </section>
 </div>
+
+<div class="modal-back" id="modal-fornecedor">
+  <div class="modal">
+    <div class="modal-head"><div><h3 id="titulo-modal">Novo fornecedor</h3><p>O CNPJ é conferido pelos dígitos verificadores</p></div><button class="icon-btn" data-fechar>✕</button></div>
+    <form class="modal-body" id="form" autocomplete="off">
+      <div class="form-grid">
+        <div class="field col-12"><label>Nome / razão social <span class="req">*</span></label><input class="input" name="nome" maxlength="100" required></div>
+        <div class="field col-6"><label>CNPJ</label><input class="input" name="cnpj" maxlength="18" placeholder="00.000.000/0000-00"></div>
+        <div class="field col-6"><label>Telefone</label><input class="input" name="telefone" maxlength="16" placeholder="(62) 99999-9999"></div>
+        <div class="field col-12"><label>E-mail</label><input class="input" name="email" type="email" maxlength="100"></div>
+        <div class="field col-12"><label>Endereço</label><input class="input" name="endereco" maxlength="200" placeholder="Rua, número, bairro, cidade/UF"></div>
+        <div class="field col-12"><label class="check"><input type="checkbox" name="ativo" checked> Fornecedor ativo</label></div>
+      </div>
+    </form>
+    <div class="modal-foot"><button class="btn" data-fechar>Cancelar</button><button class="btn btn-primary" id="btn-salvar">Salvar</button></div>
+  </div>
+</div>
+<script src="js/app.js"></script>
 <script src="js/fornecedores.js"></script>
 </body>
 </html>

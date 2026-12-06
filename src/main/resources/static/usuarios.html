@@ -1,163 +1,51 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
-
-    <meta charset="UTF-8">
-
-    <meta name="viewport"
-          content="width=device-width, initial-scale=1.0">
-
-    <title>TecnoStock - Usuários</title>
-
-    <link rel="stylesheet" href="css/produtos.css">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Usuários — TecnoStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
 </head>
-
-<body>
-
-<div class="layout">
-
-    <!-- MENU -->
-    <aside class="sidebar">
-
-        <h2>TecnoStock</h2>
-
-        <a href="produtos.html"> Principal</a>
-        <a href="usuarios.html"> Usuários</a>
-        <a href="fornecedores.html"> Fornecedores</a>
-        <a href="relatorios.html"> 📊Relatórios</a>
-
-    </aside>
-
-    <!-- CONTEÚDO -->
-    <main class="main-content">
-
-        <div class="container">
-
-            <!-- TOPO -->
-            <header>
-
-                <div>
-
-                    <h1>
-                        Usuarios:
-                    </h1>
-
-                    <p>
-                        Gerenciamento de Usuários
-                    </p>
-
-                </div>
-
-            </header>
-
-            <!-- FORM -->
-            <section class="card cadastro">
-
-                <h2>
-                    Cadastrar Usuário
-                </h2>
-
-                <div class="form-grid">
-
-                    <!-- CODIGO -->
-                    <div class="input-group">
-
-                        <label for="codigo">
-                            Código
-                        </label>
-
-                        <input
-                                type="text"
-                                id="codigo"
-                                placeholder="Ex: admin">
-
-                    </div>
-
-                    <!-- SENHA -->
-                    <div class="input-group">
-
-                        <label for="senha">
-                            Senha
-                        </label>
-
-                        <input
-                                type="password"
-                                id="senha"
-                                placeholder="Digite a senha">
-
-                    </div>
-
-                    <!-- TIPO -->
-                    <div class="input-group">
-
-                        <label for="tipo">
-                            Tipo
-                        </label>
-
-                        <select id="tipo">
-
-                            <option value="ADMIN">
-                                ADMIN
-                            </option>
-
-                            <option value="FUNCIONARIO">
-                                FUNCIONARIO
-                            </option>
-
-                        </select>
-
-                    </div>
-
-                </div>
-
-                <button
-                        class="btn-primary"
-                        onclick="salvarUsuario()">
-
-                    Salvar Usuário
-
-                </button>
-
-                <p id="mensagem"></p>
-
-            </section>
-
-            <!-- LISTA -->
-            <!-- LISTA DE USUÁRIOS -->
-            <section class="card lista">
-                <div class="topo-lista">
-                    <h2>Usuários Cadastrados</h2>
-
-                    <!-- CAMPO DE BUSCA COM LUPA PARA USUÁRIOS -->
-                    <div class="busca-container">
-                        <span class="lupa-icone">&#128269;</span>
-                        <input
-                                type="text"
-                                id="inputBuscaUsuario"
-                                placeholder="Pesquisar usuário..."
-                                onkeyup="filtrarUsuarios()"
-                        >
-                    </div>
-
-                    <button class="btn-refresh" onclick="carregarUsuarios()">
-                        Atualizar
-                    </button>
-                </div>
-
-                <div id="listaUsuarios" class="produtos-grid">
-                    <!-- Os usuários serão carregados aqui via JS -->
-                </div>
-            </section>
-
-        </div>
-
-    </main>
-
+<body data-page="usuarios" data-admin="true" data-titulo="Usuários" data-subtitulo="Contas de acesso e perfis de permissão">
+<div class="page-content">
+  <div class="alert alert-info mb" id="perfis"></div>
+  <section class="card">
+    <div class="toolbar">
+      <div class="field grow"><label>Pesquisar</label><div class="input-group" id="g-busca"><input class="input" id="busca" placeholder="Nome ou login"></div></div>
+      <div class="field"><label>Perfil</label><select class="input" id="f-perfil"><option value="">Todos</option><option value="ADMIN">Administradores</option><option value="FUNCIONARIO">Funcionários</option></select></div>
+      <div class="field"><label>Situação</label><select class="input" id="f-situacao"><option value="">Todos</option><option value="ATIVO">Ativos</option><option value="INATIVO">Desativados</option></select></div>
+      <div class="actions"><button class="btn btn-primary" id="btn-novo"></button></div>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="table-wrap">
+      <table class="table">
+        <thead><tr><th>Usuário</th><th>Perfil</th><th>Situação</th><th>Criado em</th><th>Último acesso</th><th class="acoes"></th></tr></thead>
+        <tbody id="tabela"><tr class="loading-row"><td colspan="6"><span class="spinner"></span></td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager"><span id="contador"></span></div>
+  </section>
 </div>
 
+<div class="modal-back" id="modal-usuario">
+  <div class="modal">
+    <div class="modal-head"><div><h3 id="titulo-modal">Novo usuário</h3><p id="sub-modal">A senha é guardada criptografada (BCrypt)</p></div><button class="icon-btn" data-fechar>✕</button></div>
+    <form class="modal-body" id="form" autocomplete="off">
+      <div class="form-grid">
+        <div class="field col-6"><label>Login <span class="req">*</span></label><input class="input" name="codigo" maxlength="40" autocomplete="off" required><div class="hint">3 a 40 caracteres, sem espaços</div></div>
+        <div class="field col-6"><label>Nome completo</label><input class="input" name="nome" maxlength="120"></div>
+        <div class="field col-6"><label id="rot-senha">Senha <span class="req">*</span></label><input class="input" name="senha" type="password" autocomplete="new-password"><div class="hint" id="hint-senha">Mínimo 6 caracteres, com letras e números</div></div>
+        <div class="field col-6"><label>Confirmar senha</label><input class="input" name="confirma" type="password" autocomplete="new-password"></div>
+        <div class="field col-6"><label>Perfil <span class="req">*</span></label><select class="input" name="perfil"><option value="FUNCIONARIO">Funcionário</option><option value="ADMIN">Administrador</option></select></div>
+        <div class="field col-6" style="display:flex;align-items:center;padding-top:22px"><label class="check"><input type="checkbox" name="ativo" checked> Usuário ativo</label></div>
+      </div>
+    </form>
+    <div class="modal-foot"><button class="btn" data-fechar>Cancelar</button><button class="btn btn-primary" id="btn-salvar">Salvar</button></div>
+  </div>
+</div>
+<script src="js/app.js"></script>
 <script src="js/usuarios.js"></script>
-
 </body>
 </html>

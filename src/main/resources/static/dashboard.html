@@ -1,61 +1,61 @@
 <!DOCTYPE html>
 <html lang="pt-br">
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TecnoStock - Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <link rel="stylesheet" href="css/produtos.css">
+  <title>Painel — TecnoStock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 </head>
+<body data-page="dashboard" data-titulo="Painel de controle" data-subtitulo="Visão geral do estoque em tempo real">
+<div class="page-content">
 
-<body>
-
-<div class="layout">
-
-  <!-- MENU LATERAL -->
-  <aside class="sidebar">
-
-    <h2>TecnoStock</h2>
-
-    <a href="dashboard.html"> Principal</a>
-    <a href="produtos.html"> Produtos</a>
-    <a href="usuarios.html"> Usuários</a>
-    <a href="fornecedores.html"> Fornecedores</a>
-    <a href="relatorios.html">📊 Relatórios</a>
-  </aside>
-
-  <!-- CONTEÚDO PRINCIPAL -->
-  <main class="main-content">
-
-    <!-- AQUI começa seu código antigo -->
-    <div class="container">
-
-      <header>
-        <div>
-          <h1>📦 TecnoStock</h1>
-          <p>Gerenciamento de Produtos</p>
-        </div>
-      </header>
-
-
-
-      <!-- GRÁFICO -->
-      <section class="card">
-        <h2>Distribuição de Estoque</h2>
-
-        <canvas id="graficoProdutos"></canvas>
-      </section>
-
-
-
+  <section class="hero">
+    <div><h2 id="saudacao">Olá!</h2><p id="hero-sub">Acompanhe entradas, saídas e níveis de estoque.</p></div>
+    <div class="hero-actions">
+      <a class="btn btn-light" href="movimentacoes.html?op=entrada" id="h-entrada"></a>
+      <a class="btn" href="movimentacoes.html?op=saida" id="h-saida"></a>
+      <a class="btn" href="relatorios.html" id="h-rel"></a>
     </div>
+  </section>
 
-  </main>
+  <div class="grid grid-4 mb" id="kpis"></div>
 
+  <div class="grid grid-main mb">
+    <section class="card">
+      <div class="card-head">
+        <div><h2>Entradas e saídas — últimos 30 dias</h2><p>Unidades movimentadas por dia</p></div>
+        <div class="actions"><span class="small muted" id="atualizado"></span>
+          <button class="btn btn-sm" id="btn-atualizar"></button></div>
+      </div>
+      <div class="card-body"><div class="chart-box"><canvas id="grafico-serie"></canvas></div></div>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>Unidades por fornecedor</h2><p>Quantidade em estoque dos produtos ativos</p></div></div>
+      <div class="card-body"><div class="chart-box"><canvas id="grafico-categoria"></canvas></div></div>
+    </section>
+  </div>
+
+  <div class="grid grid-3">
+    <section class="card">
+      <div class="card-head"><div><h2>Alertas de estoque</h2><p>Abaixo do mínimo, zerados ou acima do máximo</p></div>
+        <div class="actions"><a class="btn btn-sm btn-ghost" href="produtos.html">Ver produtos</a></div></div>
+      <ul class="list" id="alertas"></ul>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>Mais retirados</h2><p>Saídas dos últimos 30 dias (unidades)</p></div></div>
+      <ul class="list" id="ranking"></ul>
+    </section>
+    <section class="card">
+      <div class="card-head"><div><h2>Últimas movimentações</h2><p>Data e hora gravadas no banco</p></div>
+        <div class="actions"><a class="btn btn-sm btn-ghost" href="movimentacoes.html">Histórico</a></div></div>
+      <ul class="list" id="ultimas"></ul>
+    </section>
+  </div>
 </div>
-
-<script src="js/produtos.js"></script>
-
+<script src="js/app.js"></script>
+<script src="js/dashboard.js"></script>
 </body>
 </html>
